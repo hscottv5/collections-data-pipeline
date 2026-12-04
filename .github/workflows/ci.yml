@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pipeline
+          POSTGRES_PASSWORD: pipeline
+          POSTGRES_DB: collections
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pipeline -d collections"
+          --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://pipeline:pipeline@localhost:5432/collections
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit and integration tests
+        run: python -m pytest -v
+      - name: Smoke run (generate and load everything)
+        run: |
+          python -m generator.generate
+          python -m loader.load_raw
+          python -m loader.load_expected
+      # TODO(week 3): add `dbt build` here so dbt tests gate every push.
+      # TODO(week 5): run the reconciliation check and fail if totals don't match.
