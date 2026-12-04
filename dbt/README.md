@@ -16,3 +16,8 @@ TODO(week 3): create the dbt project here.
 
 Done when `dbt build` runs clean and the tests catch the planted bad rows
 (compare with `expected.planted_issues`).
+
+**Optional Snowflake swap:** January's warehouse is Snowflake. Once the models work on
+Postgres, try a Snowflake free trial: `pip install dbt-snowflake`, add a second target in
+`profiles.yml`, load the raw files through a stage, and run the same models there. Note
+anything that needed changing (SQL dialect, types); that's good interview material.

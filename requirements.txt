@@ -1,4 +1,4 @@
 psycopg[binary]>=3.2
 pytest>=8.0
 # Week 3: dbt-postgres
-# Week 4: dagster, dagster-webserver, dagster-dbt
+# Week 4: temporalio
